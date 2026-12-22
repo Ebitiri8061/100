@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background-color: #faf7f0;
+    color: #1c2420;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #121815;
+    color: #f3efe6;
+  }
+}
+
+.font-mincho {
+  font-family: 'Shippori Mincho', serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.karuta-frame {
+  box-shadow:
+    inset 0 0 0 2px #1b4332,
+    inset 0 0 0 5px #fffdf8,
+    inset 0 0 0 6px rgba(176, 141, 58, 0.55),
+    0 2px 6px rgba(27, 67, 50, 0.08);
+}
+
+.dark .karuta-frame {
+  box-shadow:
+    inset 0 0 0 2px #3b6f57,
+    inset 0 0 0 5px #1d2722,
+    inset 0 0 0 6px rgba(197, 160, 72, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.karuta-frame-gold {
+  box-shadow:
+    inset 0 0 0 2px #b08d3a,
+    inset 0 0 0 5px #fffdf8,
+    inset 0 0 0 6px #1b4332,
+    0 4px 14px rgba(176, 141, 58, 0.25);
+}
+
+.washi-surface {
+  background-color: #f4efe4;
+  background-image: radial-gradient(rgba(176, 141, 58, 0.07) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.dark .washi-surface {
+  background-color: #161e1a;
+  background-image: radial-gradient(rgba(197, 160, 72, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@keyframes karutaPop {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-karuta-pop {
+  animation: karutaPop 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes karutaClaim {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.35;
+  }
+}
+
+.animate-karuta-claim {
+  animation: karutaClaim 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shakeFoul {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.animate-foul-shake {
+  animation: shakeFoul 220ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-karuta-pop,
+  .animate-karuta-claim,
+  .animate-foul-shake {
+    animation: none !important;
+    transition: none !important;
+  }
+}

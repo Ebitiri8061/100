@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSettings(s) {
+      return s is map
+        && s.keys().hasAll(['volume', 'speechRate', 'soundEffects', 'animations', 'theme', 'verticalCardText', 'showKimarijiHint', 'displayName', 'avatarColor'])
+        && s.keys().hasOnly(['volume', 'speechRate', 'soundEffects', 'animations', 'theme', 'verticalCardText', 'showKimarijiHint', 'displayName', 'avatarColor'])
+        && s.volume is number && s.volume >= 0 && s.volume <= 1
+        && s.speechRate is number && s.speechRate >= 0.5 && s.speechRate <= 2
+        && s.soundEffects is bool
+        && s.animations is bool
+        && s.theme in ['washi', 'night']
+        && s.verticalCardText is bool
+        && s.showKimarijiHint is bool
+        && s.displayName is string && s.displayName.size() <= 40
+        && s.avatarColor is string && s.avatarColor.size() <= 20;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'photoURL', 'avatarColor', 'streakDays', 'lastActiveDate', 'settings', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'photoURL', 'avatarColor', 'streakDays', 'lastActiveDate', 'settings', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.avatarColor is string && data.avatarColor.size() <= 20
+        && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 10000
+        && data.lastActiveDate is string && data.lastActiveDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isValidSettings(data.settings)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPoemProgress(data) {
+      return data.keys().hasAll(['ownerId', 'poemId', 'memorized', 'favorite', 'correctCount', 'wrongCount', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'poemId', 'memorized', 'favorite', 'correctCount', 'wrongCount', 'lastStudiedAt', 'lastCorrectAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.poemId is number && data.poemId >= 1 && data.poemId <= 100
+        && data.memorized is bool
+        && data.favorite is bool
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 100000
+        && data.wrongCount is number && data.wrongCount >= 0 && data.wrongCount <= 100000
+        && (!('lastStudiedAt' in data) || (data.lastStudiedAt is string && data.lastStudiedAt.size() <= 40))
+        && (!('lastCorrectAt' in data) || (data.lastCorrectAt is string && data.lastCorrectAt.size() <= 40))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.keys().hasAll(['ownerId', 'mode', 'ruleSet', 'won', 'isDraw', 'playerScore', 'cardsTaken', 'fouls', 'maxStreak', 'participantCount', 'durationSec', 'playedAt', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'mode', 'ruleSet', 'won', 'isDraw', 'teamId', 'teamScore', 'opponentScore', 'playerScore', 'cardsTaken', 'fouls', 'maxStreak', 'participantCount', 'durationSec', 'playedAt', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.mode in ['practice', 'npc-solo', 'npc-team', 'online-solo', 'online-team']
+        && data.ruleSet in ['competitive', 'game']
+        && data.won is bool
+        && data.isDraw is bool
+        && (!('teamId' in data) || data.teamId in ['A', 'B'])
+        && (!('teamScore' in data) || (data.teamScore is number && data.teamScore >= 0 && data.teamScore <= 100000))
+        && (!('opponentScore' in data) || (data.opponentScore is number && data.opponentScore >= 0 && data.opponentScore <= 100000))
+        && data.playerScore is number && data.playerScore >= 0 && data.playerScore <= 100000
+        && data.cardsTaken is number && data.cardsTaken >= 0 && data.cardsTaken <= 500
+        && data.fouls is number && data.fouls >= 0 && data.fouls <= 500
+        && data.maxStreak is number && data.maxStreak >= 0 && data.maxStreak <= 500
+        && data.participantCount is number && data.participantCount >= 1 && data.participantCount <= 4
+        && data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 7200
+        && data.playedAt is string && data.playedAt.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudyLog(data) {
+      return data.keys().hasAll(['ownerId', 'dateKey', 'studiedCount', 'quizCount', 'quizCorrect', 'karutaTaken', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'studiedCount', 'quizCount', 'quizCorrect', 'karutaTaken', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.studiedCount is number && data.studiedCount >= 0 && data.studiedCount <= 10000
+        && data.quizCount is number && data.quizCount >= 0 && data.quizCount <= 10000
+        && data.quizCorrect is number && data.quizCorrect >= 0 && data.quizCorrect <= 10000
+        && data.karutaTaken is number && data.karutaTaken >= 0 && data.karutaTaken <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'avatarColor', 'streakDays', 'lastActiveDate', 'settings', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      match /progress/{poemId} {
+        allow get: if isValidId(userId) && isValidId(poemId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified() && isValidId(userId) && isValidId(poemId) && isOwner(userId)
+          && isValidPoemProgress(incoming())
+          && string(incoming().poemId) == poemId
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(userId) && isValidId(poemId) && isOwner(userId)
+          && isValidPoemProgress(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().poemId == existing().poemId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['memorized', 'favorite', 'correctCount', 'wrongCount', 'lastStudiedAt', 'lastCorrectAt', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(poemId) && isOwner(userId);
+      }
+
+      match /matches/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified() && isValidId(userId) && isValidId(matchId) && isOwner(userId)
+          && isValidMatchRecord(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(matchId) && isOwner(userId);
+      }
+
+      match /studyLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified() && isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && isValidStudyLog(incoming())
+          && incoming().dateKey == dateKey
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && isValidStudyLog(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['studiedCount', 'quizCount', 'quizCorrect', 'karutaTaken', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+      }
+    }
+  }
+}

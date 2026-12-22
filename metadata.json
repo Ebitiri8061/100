@@ -1,0 +1,6 @@
+{
+  "name": "百覚（ひゃっかく）",
+  "description": "100首を覚えて、100首で勝負する。百人一首の暗記・クイズ・決まり字練習・札取り・NPC対戦・オンライン個人戦・2対2チーム戦に対応した学習・対戦Webアプリ。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

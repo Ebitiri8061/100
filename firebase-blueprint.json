@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, learning streak, and app settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "avatarColor": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "avatarColor", "streakDays", "lastActiveDate", "settings", "createdAt", "updatedAt"]
+    },
+    "PoemProgress": {
+      "title": "PoemProgress",
+      "description": "Per-poem memorization status, favorite flag, and quiz statistics for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "poemId": {
+          "type": "number"
+        },
+        "memorized": {
+          "type": "boolean"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "wrongCount": {
+          "type": "number"
+        },
+        "lastStudiedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastCorrectAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "poemId", "memorized", "favorite", "correctCount", "wrongCount", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed solo or 2v2 team karuta battle history item owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["practice", "npc-solo", "npc-team", "online-solo", "online-team"],
+          "maxLength": 24
+        },
+        "ruleSet": {
+          "type": "string",
+          "enum": ["competitive", "game"],
+          "maxLength": 24
+        },
+        "won": {
+          "type": "boolean"
+        },
+        "isDraw": {
+          "type": "boolean"
+        },
+        "teamId": {
+          "type": "string",
+          "enum": ["A", "B"],
+          "maxLength": 4
+        },
+        "teamScore": {
+          "type": "number"
+        },
+        "opponentScore": {
+          "type": "number"
+        },
+        "playerScore": {
+          "type": "number"
+        },
+        "cardsTaken": {
+          "type": "number"
+        },
+        "fouls": {
+          "type": "number"
+        },
+        "maxStreak": {
+          "type": "number"
+        },
+        "participantCount": {
+          "type": "number"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "playedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "mode", "ruleSet", "won", "isDraw", "playerScore", "cardsTaken", "fouls", "maxStreak", "participantCount", "durationSec", "playedAt", "createdAt"]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Daily study summary for progress charts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "studiedCount": {
+          "type": "number"
+        },
+        "quizCount": {
+          "type": "number"
+        },
+        "quizCorrect": {
+          "type": "number"
+        },
+        "karutaTaken": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "dateKey", "studiedCount", "quizCount", "quizCorrect", "karutaTaken", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and preferences strictly accessible only to the authenticated owner."
+    },
+    "/users/{userId}/progress/{poemId}": {
+      "schema": { "$ref": "#/entities/PoemProgress" },
+      "description": "Per-poem learning progress strictly scoped to the owner userId."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Completed battle history records strictly scoped to the owner userId."
+    },
+    "/users/{userId}/studyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "Daily learning activity logs strictly scoped to the owner userId."
+    }
+  }
+}
